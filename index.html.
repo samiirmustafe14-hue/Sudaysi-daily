@@ -1,0 +1,155 @@
+
+
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUDAYSI DAILY</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101827;
+ color:white;
+ padding:20px;
+}
+.container{max-width:600px;margin:auto}
+header{text-align:center;padding:25px 5px}
+h1{color:#55d6a5;font-size:30px}
+.card{
+ background:#1d293b;
+ padding:20px;
+ border-radius:15px;
+ margin-bottom:18px;
+}
+input,button{
+ padding:13px;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
+}
+input{width:100%;margin:8px 0;background:#fff}
+button{
+ background:#42c99a;
+ color:#10251e;
+ font-weight:bold;
+ cursor:pointer;
+}
+.add{width:100%;margin-top:8px}
+.task{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:#29384d;
+ padding:12px;
+ border-radius:9px;
+ margin:9px 0;
+}
+.task input{width:20px;margin:0}
+.task span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#9ba9b8}
+.delete{background:#e65c67;color:white;padding:8px}
+footer{text-align:center;color:#9ba9b8;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>SUDAYSI DAILY</h1>
+<p>Qorshee maalintaada, dhis mustaqbalkaaga.</p>
+<p id="date"></p>
+</header>
+
+<div class="card">
+<h2>📅 Jadwalkayga maanta</h2>
+<input id="taskInput" placeholder="Qor hawshaada...">
+<input id="taskTime" type="time">
+<button class="add" onclick="addTask()">+ Ku dar hawl cusub</button>
+</div>
+
+<div class="card">
+<h2>📝 Hawlahayga</h2>
+<div id="tasks"></div>
+<p id="progress">0 hawlood ayaa dhammaaday.</p>
+</div>
+
+<footer>
+<p>© 2026 SUDAYSI DAILY</p>
+<p>Qorshe maanta, guul berri.</p>
+</footer>
+
+</div>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem("sudaysiTasks")||"[]");
+
+function save(){
+ localStorage.setItem("sudaysiTasks",JSON.stringify(tasks));
+ render();
+}
+
+function addTask(){
+ let input=document.getElementById("taskInput");
+ let time=document.getElementById("taskTime");
+ if(!input.value.trim()){
+ alert("Fadlan qor hawshaada.");
+ return;
+ }
+ tasks.push({
+ id:Date.now(),
+ name:input.value.trim(),
+ time:time.value,
+ done:false
+ });
+ input.value="";
+ time.value="";
+ save();
+}
+
+function toggleTask(id){
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+ save();
+}
+
+function deleteTask(id){
+ tasks=tasks.filter(t=>t.id!==id);
+ save();
+}
+
+function render(){
+ let box=document.getElementById("tasks");
+ box.innerHTML="";
+ tasks.forEach(t=>{
+ let div=document.createElement("div");
+ div.className="task";
+ let check=document.createElement("input");
+ check.type="checkbox";
+ check.checked=t.done;
+ check.onchange=()=>toggleTask(t.id);
+ let name=document.createElement("span");
+ name.textContent=(t.time?t.time+" — ":"")+t.name;
+ if(t.done)name.className="done";
+ let del=document.createElement("button");
+ del.className="delete";
+ del.textContent="Tirtir";
+ del.onclick=()=>deleteTask(t.id);
+ div.append(check,name,del);
+ box.appendChild(div);
+ });
+ let completed=tasks.filter(t=>t.done).length;
+ document.getElementById("progress").textContent=
+ completed+" / "+tasks.length+" hawlood ayaa dhammaaday.";
+}
+
+document.getElementById("date").textContent=
+new Date().toLocaleDateString("so-SO",{
+ weekday:"long",year:"numeric",month:"long",day:"numeric"
+});
+
+render();
+</script>
+</body>
+</html>
